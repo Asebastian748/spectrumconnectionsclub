@@ -3560,3 +3560,9 @@ html.no-js #apply-step-nav { display: none; }
     background: CanvasText;
   }
 }
+
+footer.site-footer p.footer-disclaimer {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #4B5563;
+}
