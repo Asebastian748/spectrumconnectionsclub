@@ -537,23 +537,51 @@
       });
     }
 
+    var errorEl = null;
+    var restoredStep = 0;
+    var editingFromReview = false;
+    var timeline = document.querySelector(".apply-timeline");
+    var clearCurrentDraft = document.getElementById("clear-current-draft");
+    var draftNoticeText = document.getElementById("draft-notice-text");
+
+    steps.forEach(function (s) {
+      var kicker = s.querySelector(".kicker-step");
+      if (kicker) kicker.setAttribute("aria-hidden", "true");
+    });
+
     function clearError() {
       if (errBox) errBox.hidden = true;
       if (errText) errText.textContent = "";
+      if (errorEl) {
+        errorEl.removeAttribute("aria-invalid");
+        var desc = (errorEl.getAttribute("aria-describedby") || "").split(" ").filter(function (id) { return id && id !== "apply-error"; });
+        if (desc.length) errorEl.setAttribute("aria-describedby", desc.join(" "));
+        else errorEl.removeAttribute("aria-describedby");
+        errorEl = null;
+      }
     }
 
     function showError(msg, focusEl) {
       if (errText) errText.textContent = msg;
       if (errBox) errBox.hidden = false;
-      if (focusEl && typeof focusEl.focus === "function") focusEl.focus();
+      if (focusEl && typeof focusEl.focus === "function") {
+        errorEl = (focusEl.type === "radio" || focusEl.name === "interests") ? focusEl.closest("fieldset") : focusEl;
+        errorEl.setAttribute("aria-invalid", "true");
+        var desc = errorEl.getAttribute("aria-describedby");
+        errorEl.setAttribute("aria-describedby", (desc ? desc + " " : "") + "apply-error");
+        focusEl.focus();
+        if (errBox) errBox.scrollIntoView({ block: "nearest" });
+      }
     }
 
     function clearDraftStorage() {
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       if (draftBanner) draftBanner.hidden = true;
+      if (clearCurrentDraft) clearCurrentDraft.hidden = true;
     }
 
     function saveDraft() {
+      if (sending || steps.every(function (s) { return s.hidden; })) return;
       try {
         var data = { step: current, fields: {}, interests: [] };
         Array.prototype.slice.call(form.elements).forEach(function (el) {
@@ -571,7 +599,11 @@
           }
         });
         localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-      } catch (_) {}
+        draftNoticeText.textContent = "Your answers save as a draft in this browser until you submit, clear your draft, or stop.";
+        if (clearCurrentDraft) clearCurrentDraft.hidden = !!(draftBanner && !draftBanner.hidden);
+      } catch (_) {
+        draftNoticeText.textContent = "This browser could not save your draft. Keep this page open so you do not lose your answers.";
+      }
     }
 
     function loadDraft() {
@@ -601,6 +633,7 @@
           });
         }
         if (restored && draftBanner) draftBanner.hidden = false;
+      if (restored && Number.isInteger(data.step)) restoredStep = Math.max(0, Math.min(steps.length - 1, data.step));
         syncSelectedClasses();
       } catch (_) {}
     }
@@ -613,14 +646,17 @@
         return el ? (el.value || "").trim() : "";
       };
       var interests = Array.prototype.slice.call(form.querySelectorAll('input[name="interests"]:checked')).map(function (c) { return c.value; });
+      if (getVal("interests_other")) interests.push(getVal("interests_other"));
       var map = {
-        "rev-name": (getVal("first_name") + (getVal("last_initial") ? " " + getVal("last_initial").toUpperCase() + "." : "")).trim(),
+        "rev-name": (getVal("first_name") + (getVal("last_initial") ? " " + getVal("last_initial").toUpperCase() + (getVal("last_initial").endsWith(".") ? "" : ".") : "")).trim(),
         "rev-age": getVal("age"),
         "rev-email": getVal("email"),
         "rev-area": getVal("area"),
         "rev-track": getVal("track"),
         "rev-interests": interests.length ? interests.join(", ") : "Not specified",
-        "rev-comm": getVal("comm_style")
+        "rev-comm": getVal("comm_style"),
+        "rev-call-window": getVal("call_window"),
+        "rev-support-note": getVal("support_note")
       };
       Object.keys(map).forEach(function (id) {
         var el = document.getElementById(id);
@@ -643,6 +679,7 @@
       if (progressWrap) progressWrap.hidden = false;
       if (stepActions) stepActions.hidden = false;
       if (draftNotice) draftNotice.hidden = false;
+      if (timeline) timeline.hidden = false;
 
       steps.forEach(function (s, i) { s.hidden = i !== current; });
       if (progressLabel) {
@@ -654,7 +691,11 @@
       if (backBtn) backBtn.hidden = current === 0;
       if (nextBtn) nextBtn.hidden = current === steps.length - 1;
       if (submitBtn) submitBtn.hidden = current !== steps.length - 1;
-      if (current === steps.length - 1) populateReview();
+      if (current === steps.length - 1) {
+        editingFromReview = false;
+        populateReview();
+      }
+      if (nextBtn) nextBtn.innerHTML = editingFromReview ? "Return to review" : 'Continue <span aria-hidden="true">&#8594;</span>';
       syncSelectedClasses();
       if (moveFocus) focusStepHeading(steps[current]);
     }
@@ -665,6 +706,9 @@
       if (progressWrap) progressWrap.hidden = true;
       if (stepActions) stepActions.hidden = true;
       if (draftNotice) draftNotice.hidden = true;
+      if (draftBanner) draftBanner.hidden = true;
+      if (timeline) timeline.hidden = box === under18Box || box === outsideBox;
+      editingFromReview = false;
       [under18Box, outsideBox, successBox, submitErrBox].forEach(function (b) {
         if (b) b.hidden = b !== box;
       });
@@ -716,8 +760,12 @@
         if (!last || !last.value.trim()) {
           showError("Please enter your last initial.", last);
           return false;
-        }
-        var ageRaw = ageEl ? ageEl.value.trim() : "";
+          }
+          var ageRaw = ageEl ? ageEl.value.trim() : "";
+          if (!ageRaw && !(ageEl && ageEl.validity && ageEl.validity.badInput)) {
+        showError("Please enter your age.", ageEl);
+        return false;
+      }
         if (!/^\d+$/.test(ageRaw)) {
           showError("Please enter your age as a whole number.", ageEl);
           return false;
@@ -728,7 +776,7 @@
           return false;
         }
         if (ageNum > 120) {
-          showError("Please enter an age between 18 and 120.", ageEl);
+          showError("Please enter an age of 120 or younger.", ageEl);
           return false;
         }
         var emailVal = emailEl ? emailEl.value.trim() : "";
@@ -896,6 +944,15 @@
       });
     }
 
+    document.getElementById("under18-restart").addEventListener("click", function () {
+      form.reset();
+      clearDraftStorage();
+      renderStep(0, true);
+    });
+    document.getElementById("apply-retry").addEventListener("click", function () {
+      renderStep(steps.length - 1, true);
+    });
+
     form.addEventListener("change", function () {
       clearError();
       syncSelectedClasses();
@@ -906,36 +963,72 @@
       saveDraft();
     });
 
-    if (clearDraftBtn) {
-      clearDraftBtn.addEventListener("click", function () {
-        form.reset();
-        clearDraftStorage();
-        syncSelectedClasses();
-        renderStep(0, true);
+    function resetApplication() {
+      if (sending) return;
+      form.reset();
+      clearDraftStorage();
+      editingFromReview = false;
+      syncSelectedClasses();
+      renderStep(0, true);
+    }
+    if (clearDraftBtn) clearDraftBtn.addEventListener("click", resetApplication);
+    if (clearCurrentDraft) clearCurrentDraft.addEventListener("click", resetApplication);
+
+    function showPreviousError(index, msg, field) {
+      renderStep(index, true);
+      if (msg) showError(msg, field);
+    }
+
+    function captureErrorField() {
+      if (errorEl && errorEl.tagName === "FIELDSET") return document.activeElement;
+      return errorEl;
+    }
+
+    function advance() {
+      if (sending || !validateStep(current)) return;
+      var target = Math.min(steps.length - 1, current + 1);
+      if (editingFromReview) {
+        for (var i = 0; i < steps.length - 1; i++) {
+          if (!validateStep(i)) {
+            if (under18Box.hidden && outsideBox.hidden) {
+              showPreviousError(i, errText.textContent, captureErrorField());
+            }
+            return;
+          }
+        }
+        target = steps.length - 1;
+      }
+      renderStep(target, true);
+      saveDraft();
+    }
+
+    if (nextBtn) nextBtn.addEventListener("click", advance);
+    if (backBtn) {
+      backBtn.addEventListener("click", function () {
+        if (sending) return;
+        editingFromReview = false;
+        renderStep(Math.max(0, current - 1), true);
+        try {
+          if (localStorage.getItem(DRAFT_KEY)) saveDraft();
+        } catch (_) {}
       });
     }
 
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        if (validateStep(current)) {
-          renderStep(Math.min(steps.length - 1, current + 1), true);
-        }
+    Array.prototype.slice.call(form.querySelectorAll(".review-edit")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (sending) return;
+        editingFromReview = true;
+        renderStep(Number(button.dataset.edit), true);
+        saveDraft();
       });
-    }
-    if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        renderStep(Math.max(0, current - 1), true);
-      });
-    }
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (sending) return;
 
       if (current < steps.length - 1) {
-        if (validateStep(current)) {
-          renderStep(Math.min(steps.length - 1, current + 1), true);
-        }
+        advance();
         return;
       }
 
@@ -943,9 +1036,7 @@
       if (bad !== -1) {
         var stopped = (under18Box && !under18Box.hidden) || (outsideBox && !outsideBox.hidden);
         if (!stopped && bad !== current) {
-          var msg = errText ? errText.textContent : "";
-          renderStep(bad, true);
-          if (msg) showError(msg);
+            showPreviousError(bad, errText ? errText.textContent : "", captureErrorField());
         }
         return;
       }
@@ -962,17 +1053,23 @@
 
       var data = buildApplication();
       sending = true;
+      form.setAttribute("aria-busy", "true");
+      if (backBtn) backBtn.disabled = true;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Sending...";
       }
       sendApplication(data).then(function () {
         clearDraftStorage();
+        form.reset();
+        syncSelectedClasses();
         showResult(successBox);
       }).catch(function () {
         showSubmitError();
       }).then(function () {
         sending = false;
+        form.removeAttribute("aria-busy");
+        if (backBtn) backBtn.disabled = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = "Send application";
@@ -980,7 +1077,24 @@
       });
     });
 
+    function completedStep(idx) {
+      var checked = function (name) { return form.querySelector('input[name="' + name + '"]:checked'); };
+      var value = function (id) { return document.getElementById(id).value.trim(); };
+      if (idx === 0) return !!checked("is_adult") && checked("is_adult").value === "yes";
+      if (idx === 1) {
+        var age = value("f-age");
+        return !!value("f-first-name") && !!value("f-last-initial") && isValidEmail(value("f-email")) && /^\d+$/.test(age) && Number(age) >= 18 && Number(age) <= 120;
+      }
+      if (idx === 2) return !!checked("area") && checked("area").value.indexOf("Outside") !== 0;
+      if (idx === 3) return !!checked("track");
+      if (idx === 4) return !!checked("interests") || !!value("f-interests-other");
+      if (idx === 5) return !!checked("comm_style");
+      return false;
+    }
+
     loadDraft();
-    renderStep(0, false);
+    var initialStep = 0;
+    while (initialStep < restoredStep && completedStep(initialStep)) initialStep++;
+    renderStep(initialStep, false);
   }
 })();

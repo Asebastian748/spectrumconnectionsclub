@@ -3464,3 +3464,99 @@ main#main .band-dusk ul.editorial-list li > strong { color: var(--ink); }
 main#main .faq-trigger { min-width: 0; }
 
 main#main .band-dusk :is(a,button):not(.faq-trigger) span { color: inherit; }
+
+/* Application: calm selected answers and clear validation */
+main#main #apply-form :is(.radio-row, .chip-option):is(:has(input:checked), .is-selected) {
+  background: #F3F6FA;
+  border: 1px solid #0B1220;
+  box-shadow: inset 0 0 0 1px #0B1220;
+  color: #0B1220;
+}
+main#main #apply-form :is(.radio-row, .chip-option):is(:has(input:checked), .is-selected) :is(span, strong, small, p) {
+  color: #0B1220;
+}
+main#main #apply-form .radio-row:is(:has(input:checked), .is-selected) .radio-check {
+  background: #0B1220;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+main#main #apply-form .radio-row:is(:has(input:checked), .is-selected) .radio-check svg {
+  color: #FFFFFF;
+}
+#apply-form .chip-option:is(:has(input:checked), .is-selected)::before {
+  content: "";
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  background: #0B1220;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+main#main #apply-form :is(.radio-row, .chip-option):has(input:focus-visible),
+main#main #apply-form .field-group input:focus,
+main#main #apply-form .field-group textarea:focus,
+#apply-form .consent-row:has(input:focus-visible) {
+  outline: 3px solid #1D4ED8;
+  outline-offset: 3px;
+}
+main#main #apply-form :is(.step-heading):focus {
+  outline: none;
+}
+main#main #apply-form .field-group input[aria-invalid="true"] {
+  outline: 2px solid #A31125;
+  outline-offset: 0;
+  border-bottom: 2px solid #A31125;
+}
+#apply-form .consent-row:has(input[aria-invalid="true"]) {
+  outline: 2px solid #A31125;
+  outline-offset: 2px;
+}
+#apply-form fieldset[aria-invalid="true"] .option-stack,
+#apply-form fieldset[aria-invalid="true"] .chip-grid {
+  padding-left: 12px;
+  border-left: 3px solid #A31125;
+}
+#clear-current-draft {
+  display: inline;
+  color: #0B1220;
+  text-decoration: underline;
+  padding: 4px 0;
+  font-size: inherit;
+}
+.review-edit {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: #0B1220;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#apply-form .review-item dt,
+#apply-form .review-item dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#rev-support-note { white-space: pre-wrap; }
+#under18-stop h2, #apply-outside-area h2, #apply-submit-error h2, #apply-success h2 {
+  scroll-margin-top: calc(var(--header-h) + 20px);
+}
+html.no-js #apply-step-nav { display: none; }
+@media (max-width: 380px) {
+  main#main #apply-form .step-heading { font-size: 1.875rem; line-height: 1.08; }
+  #apply-form .radio-row { padding: 12px 14px; gap: 10px; }
+  #apply-form .chip-option { max-width: 100%; }
+}
+@media (forced-colors: active) {
+  #apply-form :is(.radio-row, .chip-option):is(:has(input:checked), .is-selected) {
+    outline: 2px solid Highlight;
+  }
+  #apply-form .chip-option:is(:has(input:checked), .is-selected)::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

@@ -138,7 +138,7 @@
       <div class="container">
         <div class="apply-layout">
           <div class="apply-surface">
-            <p id="draft-notice" class="draft-notice">Your answers save as a draft in this browser until you submit, clear your draft, or stop.</p>
+            <div id="draft-notice" class="draft-notice"><span id="draft-notice-text">Your answers save as a draft in this browser until you submit, clear your draft, or stop.</span> <button id="clear-current-draft" class="comfort-reset" type="button" hidden>Clear draft</button></div>
 
             <div id="draft-banner" class="draft-banner" hidden>
               <span>We restored your saved draft in this browser.</span>
@@ -155,13 +155,14 @@
               </div>
             </div>
 
-            <form id="apply-form" novalidate>
+            <noscript><p class="form-error">This application needs JavaScript to work. Turn on JavaScript and reload the page, or email <a href="mailto:lauren@spectrumconnectionssd.com">lauren@spectrumconnectionssd.com</a> to apply another way.</p></noscript>
+            <form id="apply-form" method="post" novalidate>
               <!-- Step 1: 18+ self-attestation gate -->
-              <fieldset class="apply-step" data-step="1">
+              <fieldset class="apply-step" data-step="1" aria-labelledby="step-heading-1" aria-describedby="step-sub-1">
                 <legend class="sr-only">Step 1: Confirm you are 18 or older</legend>
                 <span class="kicker kicker-step">Your application · Step 1</span>
-<h2 class="step-heading">Are you <em class="accent">18 or older?</em></h2>
-                <p class="step-sub">Spectrum Connections Club is strictly for autistic adults 18 and older applying for themselves.</p>
+<h2 class="step-heading" id="step-heading-1">Are you <em class="accent">18 or older?</em></h2>
+                <p class="step-sub" id="step-sub-1">Spectrum Connections Club is strictly for autistic adults 18 and older applying for themselves.</p>
                 <div class="option-stack">
                   <label class="radio-row">
                     <input type="radio" name="is_adult" value="yes">
@@ -177,26 +178,26 @@
               </fieldset>
 
               <!-- Step 2: Basic details -->
-              <fieldset class="apply-step" data-step="2" hidden>
+              <fieldset class="apply-step" data-step="2" aria-labelledby="step-heading-2" aria-describedby="step-sub-2" hidden>
                 <legend class="sr-only">Step 2: Your details</legend>
                 <span class="kicker kicker-step">Your application · Step 2</span>
-<h2 class="step-heading">How should Lauren &amp; Tracy <em class="accent">reach you?</em></h2>
-                <p class="step-sub">We will use these details for your application and to contact you.</p>
+<h2 class="step-heading" id="step-heading-2">How should Lauren &amp; Tracy <em class="accent">reach you?</em></h2>
+                <p class="step-sub" id="step-sub-2">We will use these details for your application and to contact you. All four fields are required. For your last name, enter only the first letter.</p>
                 <div class="field-stack">
                   <div class="field-row-2">
                     <div class="field-group">
                       <label for="f-first-name">First name</label>
-                      <input id="f-first-name" name="first_name" type="text" autocomplete="given-name" required>
+                      <input id="f-first-name" maxlength="80" name="first_name" type="text" autocomplete="given-name" required>
                     </div>
                     <div class="field-group">
                       <label for="f-last-initial">Last initial</label>
-                      <input id="f-last-initial" name="last_initial" type="text" maxlength="2" autocomplete="family-name" required>
+                      <input id="f-last-initial" name="last_initial" type="text" maxlength="2" autocomplete="off" required>
                     </div>
                   </div>
                   <div class="field-row-2">
                     <div class="field-group">
                       <label for="f-email">Email address</label>
-                      <input id="f-email" name="email" type="email" autocomplete="email" required>
+                      <input id="f-email" maxlength="160" name="email" type="email" autocapitalize="none" spellcheck="false" autocomplete="email" required>
                     </div>
                     <div class="field-group">
                       <label for="f-age">Age (18+)</label>
@@ -207,11 +208,11 @@
               </fieldset>
 
               <!-- Step 3: Service area -->
-              <fieldset class="apply-step" data-step="3" hidden>
+              <fieldset class="apply-step" data-step="3" aria-labelledby="step-heading-3" aria-describedby="step-sub-3" hidden>
                 <legend class="sr-only">Step 3: General area</legend>
                 <span class="kicker kicker-step">Your application · Step 3</span>
-<h2 class="step-heading">Which area do you <em class="accent">live in?</em></h2>
-                <p class="step-sub">We do not ask for your street address. At launch, introductions are in San Diego County and Orange County.</p>
+<h2 class="step-heading" id="step-heading-3">Which area do you <em class="accent">live in?</em></h2>
+                <p class="step-sub" id="step-sub-3">We do not ask for your street address. At launch, introductions are in San Diego County and Orange County.</p>
                 <div class="option-stack">
                   <label class="radio-row">
                     <input type="radio" name="area" value="North County San Diego">
@@ -247,11 +248,11 @@
               </fieldset>
 
               <!-- Step 4: Friendship / Dating track -->
-              <fieldset class="apply-step" data-step="4" hidden>
+              <fieldset class="apply-step" data-step="4" aria-labelledby="step-heading-4" aria-describedby="step-sub-4" hidden>
                 <legend class="sr-only">Step 4: Kind of introductions</legend>
                 <span class="kicker kicker-step">Your application · Step 4</span>
-<h2 class="step-heading">What kind of introductions are you <em class="accent">hoping for?</em></h2>
-                <p class="step-sub">You can change this preference at any time.</p>
+<h2 class="step-heading" id="step-heading-4">What kind of introductions are you <em class="accent">hoping for?</em></h2>
+                <p class="step-sub" id="step-sub-4">You can change this preference at any time.</p>
                 <div class="option-stack">
                   <label class="radio-row">
                     <input type="radio" name="track" value="Friendship only">
@@ -272,11 +273,11 @@
               </fieldset>
 
               <!-- Step 5: Interests -->
-              <fieldset class="apply-step" data-step="5" hidden>
+              <fieldset class="apply-step" data-step="5" aria-labelledby="step-heading-5" aria-describedby="step-sub-5" hidden>
                 <legend class="sr-only">Step 5: Interests</legend>
                 <span class="kicker kicker-step">Your application · Step 5</span>
-<h2 class="step-heading">What do you <em class="accent">enjoy</em> talking about or doing?</h2>
-                <p class="step-sub">Pick as many as fit, or add your own below.</p>
+<h2 class="step-heading" id="step-heading-5">What do you <em class="accent">enjoy</em> talking about or doing?</h2>
+                <p class="step-sub" id="step-sub-5">Pick at least one interest or add your own below. You can choose as many as fit.</p>
                 <div class="chip-grid">
                   <label class="chip-option">
                     <input type="checkbox" name="interests" value="Books &amp; writing">
@@ -329,16 +330,16 @@
                 </div>
                 <div class="field-group" style="margin-top: 20px;">
                   <label for="f-interests-other">Other interests (optional)</label>
-                  <input id="f-interests-other" name="interests_other" type="text" placeholder="For example: birding, retro consoles, ceramics">
+                  <input id="f-interests-other" maxlength="200" name="interests_other" type="text" placeholder="For example: birding, retro consoles, ceramics">
                 </div>
               </fieldset>
 
               <!-- Step 6: Communication style &amp; optional notes -->
-              <fieldset class="apply-step" data-step="6" hidden>
+              <fieldset class="apply-step" data-step="6" aria-labelledby="step-heading-6" aria-describedby="step-sub-6" hidden>
                 <legend class="sr-only">Step 6: Communication style</legend>
                 <span class="kicker kicker-step">Your application · Step 6</span>
-<h2 class="step-heading">How do you prefer to <em class="accent">communicate and meet?</em></h2>
-                <p class="step-sub">This helps us pace introductions comfortably.</p>
+<h2 class="step-heading" id="step-heading-6">How do you prefer to <em class="accent">communicate and meet?</em></h2>
+                <p class="step-sub" id="step-sub-6">This helps us pace introductions comfortably.</p>
                 <div class="option-stack">
                   <label class="radio-row">
                     <input type="radio" name="comm_style" value="Thoughtful; likes texting before meeting">
@@ -364,30 +365,32 @@
                 <div class="field-stack" style="margin-top: 24px;">
                   <div class="field-group">
                     <label for="f-call-window">Best days or times for a 15 to 20 minute intro call (optional)</label>
-                    <input id="f-call-window" name="call_window" type="text" placeholder="For example: weekday evenings after 5 PM, or Saturday mornings">
+                    <input id="f-call-window" maxlength="200" name="call_window" type="text" placeholder="For example: weekday evenings after 5 PM, or Saturday mornings">
                   </div>
                   <div class="field-group">
                     <label for="f-support-note">Optional note about a parent, sibling, or coach</label>
-                    <textarea id="f-support-note" name="support_note" rows="3" placeholder="Only if you want us to know someone helps you with planning. Please share only what is needed."></textarea>
+                    <textarea id="f-support-note" maxlength="500" name="support_note" rows="3" placeholder="Only if you want us to know someone helps you with planning. Please share only what is needed."></textarea>
                   </div>
                 </div>
               </fieldset>
 
               <!-- Step 7: Review &amp; Consent -->
-              <fieldset class="apply-step" data-step="7" hidden>
+              <fieldset class="apply-step" data-step="7" aria-labelledby="step-heading-7" aria-describedby="step-sub-7" hidden>
                 <legend class="sr-only">Step 7: Review and consent</legend>
                 <span class="kicker kicker-step">Your application · Step 7</span>
-<h2 class="step-heading">Review and <em class="accent">confirm.</em></h2>
-                <p class="step-sub">Check your answers below before sending your application to Lauren and Tracy.</p>
+<h2 class="step-heading" id="step-heading-7">Review and <em class="accent">confirm.</em></h2>
+                <p class="step-sub" id="step-sub-7">Check your answers below before sending your application to Lauren and Tracy.</p>
 
                 <dl id="review-summary-dl" class="review-list">
-                  <div class="review-item"><dt>Name</dt><dd id="rev-name"></dd></div>
-                  <div class="review-item"><dt>Age</dt><dd id="rev-age"></dd></div>
-                  <div class="review-item"><dt>Email</dt><dd id="rev-email"></dd></div>
-                  <div class="review-item"><dt>Area</dt><dd id="rev-area"></dd></div>
-                  <div class="review-item"><dt>Looking for</dt><dd id="rev-track"></dd></div>
-                  <div class="review-item"><dt>Interests</dt><dd id="rev-interests"></dd></div>
-                  <div class="review-item"><dt>Communication</dt><dd id="rev-comm"></dd></div>
+                  <div class="review-item"><dt><span>Name</span> <button type="button" class="review-edit" data-edit="1">Edit<span class="sr-only"> name</span></button></dt><dd id="rev-name"></dd></div>
+                  <div class="review-item"><dt><span>Age</span> <button type="button" class="review-edit" data-edit="1">Edit<span class="sr-only"> age</span></button></dt><dd id="rev-age"></dd></div>
+                  <div class="review-item"><dt><span>Email</span> <button type="button" class="review-edit" data-edit="1">Edit<span class="sr-only"> email</span></button></dt><dd id="rev-email"></dd></div>
+                  <div class="review-item"><dt><span>Area</span> <button type="button" class="review-edit" data-edit="2">Edit<span class="sr-only"> area</span></button></dt><dd id="rev-area"></dd></div>
+                  <div class="review-item"><dt><span>Looking for</span> <button type="button" class="review-edit" data-edit="3">Edit<span class="sr-only"> introduction preference</span></button></dt><dd id="rev-track"></dd></div>
+                  <div class="review-item"><dt><span>Interests</span> <button type="button" class="review-edit" data-edit="4">Edit<span class="sr-only"> interests</span></button></dt><dd id="rev-interests"></dd></div>
+                  <div class="review-item"><dt><span>Communication</span> <button type="button" class="review-edit" data-edit="5">Edit<span class="sr-only"> communication preference</span></button></dt><dd id="rev-comm"></dd></div>
+                  <div class="review-item"><dt><span>Preferred call times</span> <button type="button" class="review-edit" data-edit="5">Edit<span class="sr-only"> preferred call times</span></button></dt><dd id="rev-call-window"></dd></div>
+                  <div class="review-item"><dt><span>Support note</span> <button type="button" class="review-edit" data-edit="5">Edit<span class="sr-only"> support note</span></button></dt><dd id="rev-support-note"></dd></div>
                 </dl>
 
                 <div style="padding: 16px; background: var(--limestone); border-left: 3px solid var(--dusk); margin-bottom: 16px; font-size: 0.9375rem;">
@@ -425,9 +428,14 @@
             <!-- Under-18 Stop -->
             <div id="under18-stop" class="result-panel" hidden>
               <span class="kicker kicker-pink">18+ adults only</span>
-              <h2>Spectrum Connections Club is strictly for <em class="accent">adults 18 and older.</em></h2>
-              <p>Because you indicated you are under 18 (or applying for someone else), this form has stopped and cleared any draft from your browser. Nothing was sent.</p>
-              <p>Spectrum Connections Club is separate from the <a href="https://www.spectrumconnectionssd.com/" rel="noopener noreferrer">Spectrum Connections coaching program</a> for autistic young adults ages 18 to 25 (with a separate High School Pre-Cliff Waitlist for ages 16 to 17) in North County San Diego. If you are looking for social coaching, visit our <a href="https://www.spectrumconnectionssd.com/" rel="noopener noreferrer">separate coaching program</a>.</p>
+              <h2>Thank you for <em class="accent">your interest.</em></h2>
+              <p>Spectrum Connections Club is only for adults 18 and older who are applying for themselves, so we can't continue with this application. We have cleared any draft from this browser, and nothing was sent.</p>
+              <p>If you are helping an adult, that person needs to apply for themselves. For help with another way to apply, email <a href="mailto:lauren@spectrumconnectionssd.com">lauren@spectrumconnectionssd.com</a>.</p>
+              <p>Spectrum Connections also has a separate coaching program for autistic young adults ages 18 to 25 in North County San Diego, with a separate High School Pre-Cliff Waitlist for ages 16 to 17. You can read about it on the <a href="https://www.spectrumconnectionssd.com/" rel="noopener noreferrer">Spectrum Connections coaching website</a>.</p>
+              <div class="cta-row">
+                <button id="under18-restart" class="btn-text" type="button">Start again if you made a mistake</button>
+                <a class="link-arrow" href="/">Return to home <span aria-hidden="true">&#8594;</span></a>
+              </div>
             </div>
 
             <!-- Outside Service Area Stop -->
@@ -456,9 +464,9 @@
             <div id="apply-submit-error" class="result-panel" hidden>
               <span class="kicker kicker-pink">Could not send</span>
               <h2>Something interrupted <em class="accent">your submission.</em></h2>
-              <p>Your answers are still saved in this browser so you do not have to start over. Please try again in a moment, or email <a href="mailto:lauren@spectrumconnectionssd.com">lauren@spectrumconnectionssd.com</a> and Lauren or Tracy will help you apply directly.</p>
+              <p>Your answers are still here, so you do not have to start over. Go back to review your answers and try again, or email <a href="mailto:lauren@spectrumconnectionssd.com">lauren@spectrumconnectionssd.com</a> and Lauren or Tracy will help you apply directly.</p>
               <div class="cta-row">
-                <a class="btn btn-primary" href="/apply.html">Try again</a>
+                <button id="apply-retry" class="btn btn-primary" type="button">Back to review</button>
               </div>
             </div>
           </div>
