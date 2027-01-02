@@ -1047,7 +1047,7 @@
         return;
       }
 
-      var firstName = (form.querySelector('[name="first_name"]').value || "friend").trim();
+      var firstName = (form.querySelector('[name="first_name"]').value || "").trim() || "there";
       var nameSpan = document.getElementById("success-name");
       if (nameSpan) nameSpan.textContent = firstName;
 
